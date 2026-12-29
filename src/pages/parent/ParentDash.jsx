@@ -1,3 +1,4 @@
+import { useFingerprint } from '../../lib/fingerprint';
 import { useEffect, useMemo, useState } from 'react';
 import { listVoices, say, setInstructor } from '../../lib/speech';
 import { INSTRUCTORS } from '../../lib/instructors';
@@ -339,6 +340,7 @@ function SettingsTab({ user }) {
   const update = useDB((s) => s.update);
   const prefs = useDB((s) => s.prefs);
   const setPrefs = useDB((s) => s.setPrefs);
+  const finger = useFingerprint();
   const [f, setF] = useState({ name: user.name, phone: user.phone || '', pin: user.pin || '' });
   const save = (e) => {
     e.preventDefault();
@@ -365,6 +367,7 @@ function SettingsTab({ user }) {
         <h3 className="font-semibold">On this device</h3>
         <Toggle checked={prefs.voice} onChange={(v) => setPrefs({ voice: v })} label="Read lessons aloud" />
         <Toggle checked={prefs.sound} onChange={(v) => setPrefs({ sound: v })} label="Sound effects" />
+        {finger.available && <Toggle checked={finger.on} onChange={finger.setOn} label="Open this dashboard with my fingerprint" />}
         <VoicePicker />
         {!IS_APP && <VoiceDownload />}
         <div className="pt-2">

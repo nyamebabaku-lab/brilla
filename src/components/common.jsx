@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Download, WifiOff } from 'lucide-react';
+import { Check, Download, Fingerprint, WifiOff } from 'lucide-react';
+import { askFingerprint, useFingerprint } from '../lib/fingerprint';
 import { Logo } from './brand';
 import { Modal } from './ui';
 import { useDB } from '../data/store';
@@ -165,6 +166,7 @@ export function GrownUpGate({ open, onClose, onPass, pin }) {
     return { a, b };
   });
   const [ans, setAns] = useState('');
+  const finger = useFingerprint();
   const [p, setP] = useState('');
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -197,6 +199,11 @@ export function GrownUpGate({ open, onClose, onPass, pin }) {
         )}
         {err && <p className="text-sm font-medium text-rose-600">{err}</p>}
         <button className="btn-primary w-full py-3">Continue</button>
+        {finger.on && (
+          <button type="button" onClick={async () => (await askFingerprint('Grown-ups only')) && onPass()} className="btn-ghost w-full py-3">
+            <Fingerprint size={18} /> Use my fingerprint
+          </button>
+        )}
       </form>
     </Modal>
   );

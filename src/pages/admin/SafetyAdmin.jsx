@@ -1,7 +1,8 @@
 // Admin → Backup & safety: one-file backup/restore, recycle bin, PIN lock, recorder logins and storage use.
 import { useEffect, useRef, useState } from 'react';
 import { Download, KeyRound, RotateCcw, ShieldCheck, Trash2, Upload, UserPlus } from 'lucide-react';
-import { Field, Modal, confirmDialog, toast } from '../../components/ui';
+import { useFingerprint } from '../../lib/fingerprint';
+import { Field, Modal, Toggle, confirmDialog, toast } from '../../components/ui';
 import { useDB } from '../../data/store';
 import { useShallow } from 'zustand/react/shallow';
 import { saveFile } from '../../lib/files';
@@ -159,6 +160,7 @@ function PinCard() {
   const admin = useDB((s) => s.admin);
   const setAdmin = useDB((s) => s.setAdmin);
   const [pin, setPin] = useState('');
+  const finger = useFingerprint();
   const save = () => {
     if (!/^\d{4}$/.test(pin)) return toast.error('The PIN must be 4 digits');
     setAdmin({ pin });
@@ -184,6 +186,7 @@ function PinCard() {
           </button>
         )}
       </div>
+      {admin?.pin && finger.available && <Toggle checked={finger.on} onChange={finger.setOn} label="Unlock with my fingerprint too" />}
     </div>
   );
 }

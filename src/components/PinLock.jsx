@@ -1,4 +1,6 @@
 // Brilla Admin app: asks for the admin's 4-digit PIN when the app opens and after 2 minutes in the background.
+import { Fingerprint } from 'lucide-react';
+import { askFingerprint, useFingerprint } from '../lib/fingerprint';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './brand';
 import { useDB } from '../data/store';
@@ -17,6 +19,7 @@ export default function PinLock() {
   const [entry, setEntry] = useState('');
   const [shake, setShake] = useState(false);
   const hiddenAt = useRef(0);
+  const finger = useFingerprint();
 
   // Logging in with the password counts as unlocking.
   const prevUser = useRef(userId);
@@ -33,6 +36,12 @@ export default function PinLock() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
+
+  const showing = !!pin && locked && (role === 'admin' || role === 'recorder');
+  const unlock = async () => (await askFingerprint('Unlock Brilla Admin')) && (setLocked(false), setEntry(''));
+  useEffect(() => {
+    if (showing && finger.on) unlock();
+  }, [showing, finger.on]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!pin || !locked || (role !== 'admin' && role !== 'recorder')) return null;
   const press = (d) => {
@@ -69,6 +78,11 @@ export default function PinLock() {
           ),
         )}
       </div>
+      {finger.on && (
+        <button onClick={unlock} className="btn-white">
+          <Fingerprint size={20} /> Use my fingerprint
+        </button>
+      )}
       <button onClick={() => (logout(), setLocked(false), (location.hash = '#/'))} className="btn-ghost text-sm">
         Forgot PIN? Log in with your password
       </button>
